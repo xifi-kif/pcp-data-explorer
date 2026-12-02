@@ -208,16 +208,20 @@ export async function renderSchemaView(container, {
     const identity = splitVersion(fileStem);
     const sheetId = sheetCode || (identity.version ? `${identity.code}_v${identity.version}` : identity.code);
     const header = node('header', 'detail-header');
-    append(header, node('h1', '', title || selectedEntry.name), description ? descriptionNode(description) : null);
+    const titleRow = node('div', 'detail-title-row');
+    titleRow.append(node('h1', '', title || selectedEntry.name));
+    if (identity.version) titleRow.append(node('span', 'version-badge mono', `v${identity.version}`));
+    titleRow.append(node('span', 'oas-badge mono', 'OAS 3.0'));
+    append(header, titleRow, description ? descriptionNode(description) : null);
     const actions = node('div', 'toolbar');
-    append(actions, sourceLink(path, 'YAML originale ↗'));
+    append(actions, sourceLink(path, `${path.split('/').at(-1)} ↗`));
     if (kind === 'sheet' && onOrchestrator) actions.append(button('Apri nell’orchestratore', () => onOrchestrator(identity.code)));
     header.append(actions);
 
     const tabs = node('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Visualizzazione del modello dati');
     const treePanel = node('section', 'schema-tree');
     const flatPanel = node('section', 'schema-flat'); flatPanel.hidden = true;
-    const treeTab = button('Vista schemi', () => selectTab('schemas'), 'tab active');
+    const treeTab = button('Schemi', () => selectTab('schemas'), 'tab active');
     const flatTab = button('Elenco campi', () => selectTab('fields'), 'tab');
     for (const tab of [treeTab, flatTab]) tab.setAttribute('role', 'tab');
     treeTab.setAttribute('aria-selected', 'true'); flatTab.setAttribute('aria-selected', 'false');
