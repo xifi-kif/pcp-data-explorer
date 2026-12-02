@@ -18,6 +18,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        env:
+          # Match the SHA-256 object format used by this repository.
+          GIT_DEFAULT_HASH: sha256
         with:
           ref: main
           persist-credentials: false
