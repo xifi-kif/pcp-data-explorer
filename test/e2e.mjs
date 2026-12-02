@@ -128,7 +128,7 @@ try {
     await page.getByRole('heading', { name: 'AD3', exact: true }).waitFor();
     assert.equal(await page.locator('.detail-header .oas-badge').textContent(), 'OAS 3.0');
     await page.getByRole('tab', { name: 'Schemi', exact: true }).waitFor();
-    assert.match(await page.locator('.detail-header .source-link, .detail-header .toolbar a').first().textContent(), /\\.ya?ml/i);
+    assert.match(await page.locator('.detail-header .source-link, .detail-header .toolbar a').first().textContent(), /\.ya?ml/i);
     report.counts.ad3Schemas = await countAtLeast('.schema-block', 1);
     report.counts.ad3Fields = await openFields();
 
