@@ -105,6 +105,12 @@ try {
     assert.equal(await page.locator('body').getAttribute('data-ready'), 'true');
     report.counts.sheets = await countAtLeast('.sheet-card', 101);
     await page.getByRole('heading', { name: 'Esploratore modello dati PCP', exact: true }).waitFor();
+    const guide = page.locator('details.quick-guide');
+    assert.equal(await guide.getAttribute('open'), '', 'Original quick guide should initially be expanded');
+    await guide.locator('summary').click();
+    assert.equal(await guide.evaluate(node => node.open), false, 'Quick guide failed to collapse');
+    await guide.locator('summary').click();
+    assert.equal(await guide.evaluate(node => node.open), true, 'Quick guide failed to expand');
     assert.ok(network.apiResponses > 0, 'No successful live GitHub API response was observed');
     assert.ok(network.rawResponses > 0, 'No successful live ANAC file response was observed');
     await settleLayout();
