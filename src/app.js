@@ -11,6 +11,9 @@ import { renderOrchestratorView } from './ui/orchestrator-view.js';
 import { element as el, button, externalLink, downloadCsv, mapPool } from './ui/dom.js';
 
 const root=document.getElementById('content');
+document.querySelector('.skip-link')?.addEventListener('click',event=>{
+  event.preventDefault();root.focus();root.scrollIntoView({block:'start'});
+});
 let model, cleanup=()=>{}, routeSerial=0, busy=false, graphPromise, ruleIndexPromise;
 const ruleDocuments=new Map();
 let storage=null;

@@ -105,7 +105,7 @@ export function renderHome(container, {
   const previousQuery = oldSearch?.value || '';
   const wasFocused = oldSearch && document.activeElement === oldSearch;
   const selection = wasFocused ? [oldSearch.selectionStart, oldSearch.selectionEnd] : null;
-  const shell = el('main', 'page-shell home-page');
+  const shell = el('div', 'home-page');
   const header = el('header', 'home-header');
   header.append(el('p', 'eyebrow mono', 'ANTICORRUZIONE / NPA · MODELLO-DATI'));
   header.append(el('h1', 'page-title', 'Esploratore modello dati PCP'));
