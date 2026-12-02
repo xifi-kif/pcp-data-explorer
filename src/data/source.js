@@ -70,7 +70,8 @@ export class AnacSource {
     now = () => Date.now(), checkIntervalMs = 300_000, timeoutMs = 30_000,
     maxFileBytes = 32 * 1024 * 1024 } = {}) {
     if (typeof fetchImpl !== 'function') throw new TypeError('fetch è necessario.');
-    this.fetch = fetchImpl;
+    // Native browser fetch requires its Window receiver when stored on a class.
+    this.fetch = fetchImpl.bind(globalThis);
     this.storage = storage;
     this.cache = cache;
     this.now = now;

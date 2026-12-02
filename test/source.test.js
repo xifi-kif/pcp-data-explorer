@@ -6,6 +6,16 @@ const first = 'a'.repeat(40), second = 'b'.repeat(40);
 const file = 'docs/example.yaml';
 const json = value => new Response(JSON.stringify(value));
 
+test('browser fetch keeps its global receiver when called from the source instance', async () => {
+  const source = new AnacSource({ fetch: async function (url) {
+    assert.equal(this, globalThis, 'Native browser fetch rejects an AnacSource receiver');
+    return url.endsWith('branches/main')
+      ? json({commit:{sha:first}})
+      : json({tree:[{type:'blob',path:file}],truncated:false});
+  }});
+  assert.equal((await source.initialize()).commit, first);
+});
+
 test('all files are pinned to one commit and duplicate requests share the same download', async () => {
   const calls = [];
   const source = new AnacSource({ fetch: async url => {
