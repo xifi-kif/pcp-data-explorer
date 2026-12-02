@@ -46,9 +46,10 @@ function folded(value) {
 }
 
 function makeGuide() {
-  const guide = el('section', 'quick-guide');
+  const guide = el('details', 'quick-guide');
+  guide.open = true;
   guide.setAttribute('aria-labelledby', 'quick-guide-title');
-  const title = el('h2', 'quick-guide-title', 'Guida rapida');
+  const title = el('summary', 'quick-guide-title', 'Guida rapida');
   title.id = 'quick-guide-title';
   title.prepend(icon('book'));
   guide.append(title);
