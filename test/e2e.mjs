@@ -242,16 +242,40 @@ try {
     await page.locator('.orchestrator-sheet[data-code="AD3"]').click();
     await page.locator('.orchestrator-flow-chip[data-flow="115_2"]').waitFor();
     report.counts.flowFilters = await page.locator('.orchestrator-flow-chip[data-flow]:not([data-flow=""])').count();
+    await search.fill('');
+    assert.equal(await page.evaluate(() => globalThis.dagre?.version), '0.8.5', 'The graph layout engine did not load');
     await page.locator('.orchestrator-flow-chip[data-flow="30"]').click();
-    const flowDialog = page.getByRole('dialog', { name: 'Flusso 30', exact: true });
-    await flowDialog.waitFor();
-    await flowDialog.locator('.graph-node[data-node="AD3"]').waitFor();
+    const flowPanel = page.locator('.orchestrator-full-flow');
+    await flowPanel.waitFor({ state: 'visible' });
+    assert.equal(await page.getByRole('dialog').count(), 0, 'The full flow must remain an inline panel');
+    await flowPanel.locator('.graph-node[data-node="AD3"]').waitFor();
     assert.equal(await page.locator('.orchestrator-flow-chip[data-flow="30"]').getAttribute('aria-pressed'), 'true');
+    const filteredCount = await page.locator('.orchestrator-sheet').count();
+    assert.ok(filteredCount > 1 && filteredCount < report.counts.orchestratorSheets, 'The flow did not filter the sheet list');
+    assert.equal(await page.locator('.orchestrator-sheet[data-code="PL1_1"]').count(), 1, 'Blank memberships must match the original view behavior');
+    assert.equal(await page.locator('.orchestrator-sheet[data-code="AD3"]').getAttribute('aria-pressed'), 'true');
+    report.counts.flow30Sheets = filteredCount;
     await settleLayout();
-    await page.screenshot({ path: path.join(output, 'orchestrator-flow-30.png'), fullPage: false, animations: 'disabled' });
-    await flowDialog.getByRole('button', { name: 'Chiudi', exact: true }).click();
-    await flowDialog.waitFor({ state: 'hidden' });
+    await flowPanel.screenshot({ path: path.join(output, 'orchestrator-flow-30.png'), animations: 'disabled' });
+    await flowPanel.locator('.graph-node[data-node="SC1"]').press('Enter');
+    await page.locator('.orchestrator-summary').getByRole('heading', { name: 'SC1', exact: true }).waitFor();
+    assert.equal(await page.locator('.orchestrator-flow-chip[data-flow="30"]').getAttribute('aria-pressed'), 'true', 'Node navigation must preserve the chosen flow');
+    await page.locator('.orchestrator-sheet[data-code="AD3"]').click();
+    await page.locator('.orchestrator-full-flow .orchestrator-close-flow').click();
+    await flowPanel.waitFor({ state: 'hidden' });
     assert.equal(await page.locator('.orchestrator-flow-chip[data-flow=""]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.orchestrator-sheet').count(), report.counts.orchestratorSheets);
+
+    // Excluding the selected sheet picks a compatible one; a second click clears the filter.
+    await page.locator('.orchestrator-flow-chip[data-flow="5"]').click();
+    await flowPanel.waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.orchestrator-sheet[data-code="AD3"]').count(), 0);
+    assert.notEqual((await page.locator('.orchestrator-summary h2').textContent()).trim(), 'AD3');
+    assert.equal(await page.locator('.orchestrator-sheet[aria-pressed="true"]').count(), 1);
+    await page.locator('.orchestrator-flow-chip[data-flow="5"]').click();
+    await flowPanel.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.orchestrator-flow-chip[data-flow=""]').getAttribute('aria-pressed'), 'true');
+    await page.locator('.orchestrator-sheet[data-code="AD3"]').click();
 
     await page.locator('.orchestrator-open-model').click();
     await page.getByRole('heading', { name: 'AD3', exact: true }).waitFor();
@@ -288,7 +312,7 @@ try {
     `PASS 1/5 · ANAC: ${report.counts.sheets} schede, ${report.counts.commonSchemas} schemi comuni, ${report.counts.typologySchemas} tipologiche.`,
     `PASS 2/5 · AD3: ${report.counts.ad3Fields} campi, ${report.counts.ad3Rules} regole, CSV; ${report.counts.errors} errori consultabili.`,
     `PASS 3/5 · Orchestratore: ${report.counts.orchestratorSheets} schede, PL1_1 iniziale e navigazione dei nodi verificate.`,
-    `PASS 4/5 · ${report.counts.flowFilters} filtri: flusso 30, finestra, ripristino, zoom e apertura modello verificati.`,
+    `PASS 4/5 · ${report.counts.flowFilters} filtri: pannello inline, selezione compatibile, ripristino e zoom verificati.`,
     'PASS 5/5 · Desktop e mobile verificati; nessun errore JavaScript o di rete.'
   ].join('\n'));
 } catch (error) {

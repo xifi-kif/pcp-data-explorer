@@ -4,7 +4,7 @@ Applicazione web indipendente per consultare i dati pubblici della Piattaforma C
 
 **Sito:** https://xifi-kif.github.io/pcp-data-explorer/
 
-La pagina iniziale e l’orchestratore riproducono i riferimenti grafici forniti dell'app https://data-nav-explorer.lovable.app/, sviluppata da Michele Pizziconi con Lovable. Questa implementazione è scritta autonomamente: non contiene il codice proprietario del progetto Lovable e non è un prodotto ufficiale ANAC. La guida fornita con l'originale definisce le funzioni delle altre viste interne; la loro resa grafica potrà essere confrontata con ulteriori schermate.
+La pagina iniziale e l’orchestratore riproducono i riferimenti forniti dell'app https://data-nav-explorer.lovable.app/, sviluppata da Michele Pizziconi con Lovable. Questa implementazione è scritta autonomamente: non contiene il codice proprietario del progetto Lovable e non è un prodotto ufficiale ANAC. Il comportamento dell’orchestratore, la sua disposizione e i colori sono stati confrontati anche con i file pubblici contenuti in un HAR fornito dall’utente. Il HAR e i bundle originali sono soltanto materiale di analisi e non sono distribuiti con il sito. Le altre viste interne possono essere ulteriormente allineate ai riferimenti disponibili.
 
 ## Funzioni
 
@@ -13,7 +13,7 @@ La pagina iniziale e l’orchestratore riproducono i riferimenti grafici forniti
 - Elenco dei campi con JSONPath, filtri ed esportazione CSV.
 - Dati comuni, modello delle tipologiche e tabelle dei valori.
 - Regole semantiche DMN, messaggi di errore in italiano e schede correlate.
-- Grafo dell'orchestratore, ricerca, flussi, zoom, trascinamento e finestre di dettaglio.
+- Orchestratore con ricerca, elenco filtrato per flusso, grafo di dettaglio e secondo pannello del flusso completo; zoom e trascinamento.
 - Recupero dei dati da GitHub e cache facoltativa nel browser.
 
 ## Aggiornamento dei dati
@@ -58,7 +58,7 @@ npm run test:browser
 
 Le dipendenze npm sono impiegate solo per le verifiche di sviluppo. Le librerie necessarie nel browser sono comprese in `src/vendor/` e i font in `assets/`.
 
-I test verificano risoluzione dei riferimenti, ereditarietà `allOf`, alternative, cicli, obbligatorietà condizionale, output DMN, versioni e flussi, cache, errori di rete e CSV. La verifica di integrazione legge un campione reale ANAC. I test browser consultano dati reali, esplorano AD3, esportano un CSV, verificano errori e tipologiche. Per l’orchestratore verificano selezione iniziale, ordine delle schede, ricerca, navigazione dei nodi, finestra del flusso 30 e ripristino del filtro, apertura del modello e zoom. Controllano il layout su desktop e mobile e producono un riepilogo operativo di cinque righe; il dettaglio resta nel report JSON e nelle schermate del test.
+I test verificano risoluzione dei riferimenti, ereditarietà `allOf`, alternative, cicli, obbligatorietà condizionale, output DMN, versioni e flussi, cache, errori di rete e CSV. La verifica di integrazione legge un campione reale ANAC. I test browser consultano dati reali, esplorano AD3, esportano un CSV, verificano errori e tipologiche. Per l’orchestratore verificano selezione iniziale, ordine delle schede, ricerca, navigazione dei nodi, pannello inline del flusso 30, filtro dell’elenco, selezione automatica di una scheda compatibile e ripristino del filtro, apertura del modello e zoom. Controllano il layout su desktop e mobile e producono un riepilogo operativo di cinque righe; il dettaglio resta nel report JSON e nelle schermate del test.
 
 ## Pubblicazione
 
@@ -69,6 +69,7 @@ Il workflow `.github/workflows/pages.yml` esegue le verifiche e distribuisce sol
 - L'obbligatorietà è relativa all'oggetto contenitore. Il figlio obbligatorio di un contenitore facoltativo viene indicato come condizionale.
 - Le regole FEEL sono consultabili come testo; l'app non le esegue. I collegamenti campo-regola derivano dai riferimenti espliciti nel testo DMN e non costituiscono un validatore degli appalti.
 - L'orchestratore conserva le versioni e le date di validità; la vista del grafo considera quelle valide alla data corrente e i flussi condivisi.
+- Per riprodurre l’interfaccia originale, la vista include nei filtri anche le schede con appartenenza al flusso vuota, lasciando il valore grezzo intatto e mostrando «—». È una convenzione di presentazione dell’originale: la nota ANAC definisce `*` e `!`, ma non il significato della cella vuota.
 - Eventuali codici di flusso ambigui presenti nel file Excel vengono conservati e segnalati, senza convertirli arbitrariamente in altri codici.
 
 ## Attribuzioni

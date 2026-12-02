@@ -13,6 +13,13 @@
 - Avvisi originali inclusi in `src/vendor/jszip.LICENSE.txt`.
 - Distribuzione browser ufficiale conservata senza modifiche in `src/vendor/jszip.min.js`.
 
+## Dagre 0.8.5
+
+- Fonte: https://github.com/dagrejs/dagre/tree/v0.8.5
+- Licenza: MIT, inclusa in `src/vendor/dagre.LICENSE.txt`.
+- Distribuzione browser ufficiale conservata senza modifiche in `src/vendor/dagre.min.js`; gli avvisi dei componenti inclusi sono conservati nel file.
+- Utilizzato per disporre i nodi dei flussi, anche in presenza di cicli.
+
 ## Font
 
 - IBM Plex Sans: https://github.com/google/fonts/tree/main/ofl/ibmplexsans
