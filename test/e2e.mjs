@@ -20,7 +20,6 @@ function isFavicon(url = '') {
 }
 
 async function check(name, run) {
-  console.log(`[e2e] ${name}`);
   const started = Date.now();
   await run();
   report.checks.push({ name, durationMs: Date.now() - started });
@@ -203,23 +202,60 @@ try {
     await noVisibleError();
   });
 
-  await check('Navigate and zoom the live orchestrator graph', async () => {
+  await check('Select sheets and navigate the orchestrator detail shown in the reference', async () => {
+    await page.setViewportSize({ width: 1615, height: 898 });
     await route('/orchestratore');
     await page.getByRole('heading', { name: 'Flusso orchestratore', exact: true }).waitFor();
     await page.locator('svg.graph-canvas').waitFor({ timeout: 90_000 });
-    report.counts.graphNodes = await countAtLeast('.graph-node', 1);
-    await page.locator('.graph-node[data-node="AD3"]').waitFor();
+    report.counts.orchestratorSheets = await countAtLeast('.orchestrator-sheet', 101);
+    const firstCodes = await page.locator('.orchestrator-sheet').evaluateAll(nodes => nodes.slice(0, 3).map(node => node.dataset.code));
+    assert.deepEqual(firstCodes, ['PL1_1', 'PL1_2', 'PL1_3']);
+    await page.locator('.orchestrator-summary').getByRole('heading', { name: 'PL1_1', exact: true }).waitFor();
+    assert.equal(await page.locator('.orchestrator-sheet[data-code="PL1_1"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.graph-node').count(), 2);
+    await page.locator('.graph-node[data-node="STATO FINALE"]').waitFor();
+    assert.match(await page.locator('.orchestrator-summary').textContent(), /Flussi di appartenenza:\s*—/);
     await settleLayout();
+    await noDocumentOverflow('Desktop orchestrator');
+    await page.screenshot({ path: path.join(output, 'orchestrator-default.png'), fullPage: false, animations: 'disabled' });
+
+    const search = page.getByRole('searchbox', { name: 'Cerca una scheda nel grafo', exact: true });
+    await search.fill('AD3');
+    assert.equal(await page.locator('.orchestrator-sheet').count(), 1);
+    assert.equal(await search.evaluate(input => input === document.activeElement), true, 'Orchestrator search lost focus');
+    await page.locator('.orchestrator-sheet[data-code="AD3"]').click();
+    await page.locator('.orchestrator-summary').getByRole('heading', { name: 'AD3', exact: true }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#/orchestratore');
+    report.counts.graphNodes = await countAtLeast('.graph-node', 2);
+    await page.locator('.graph-node[data-node="SC1"]').waitFor();
+    await settleLayout();
+    await page.screenshot({ path: path.join(output, 'orchestrator-ad3.png'), fullPage: false, animations: 'disabled' });
     const previousZoom = await page.locator('.graph-zoom-value').textContent();
     await page.getByRole('button', { name: 'Aumenta ingrandimento', exact: true }).click();
     await page.waitForFunction(previous => document.querySelector('.graph-zoom-value')?.textContent !== previous, previousZoom);
     await page.getByRole('button', { name: 'Adatta', exact: true }).click();
-    await page.getByRole('searchbox', { name: 'Cerca una scheda nel grafo', exact: true }).fill('AD3');
-    await page.locator('.graph-node[data-node="AD3"]').waitFor();
-    assert.ok(await page.locator('.graph-node').count() <= report.counts.graphNodes);
-    // The graph supports keyboard activation as well as pointer clicks.
-    await page.locator('.graph-node[data-node="AD3"]').press('Enter');
+
+    // Node activation must move within the orchestrator, not open a model page.
+    await page.locator('.graph-node[data-node="SC1"]').press('Enter');
+    await page.locator('.orchestrator-summary').getByRole('heading', { name: 'SC1', exact: true }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#/orchestratore');
+    await page.locator('.orchestrator-sheet[data-code="AD3"]').click();
+    await page.locator('.orchestrator-flow-chip[data-flow="115_2"]').waitFor();
+    report.counts.flowFilters = await page.locator('.orchestrator-flow-chip[data-flow]:not([data-flow=""])').count();
+    await page.locator('.orchestrator-flow-chip[data-flow="30"]').click();
+    const flowDialog = page.getByRole('dialog', { name: 'Flusso 30', exact: true });
+    await flowDialog.waitFor();
+    await flowDialog.locator('.graph-node[data-node="AD3"]').waitFor();
+    assert.equal(await page.locator('.orchestrator-flow-chip[data-flow="30"]').getAttribute('aria-pressed'), 'true');
+    await settleLayout();
+    await page.screenshot({ path: path.join(output, 'orchestrator-flow-30.png'), fullPage: false, animations: 'disabled' });
+    await flowDialog.getByRole('button', { name: 'Chiudi', exact: true }).click();
+    await flowDialog.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.orchestrator-flow-chip[data-flow=""]').getAttribute('aria-pressed'), 'true');
+
+    await page.locator('.orchestrator-open-model').click();
     await page.getByRole('heading', { name: 'AD3', exact: true }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#/scheda/AD3');
     await noVisibleError();
   });
 
@@ -237,12 +273,24 @@ try {
     await settleLayout();
     await noDocumentOverflow('Mobile AD3 field table');
     await noVisibleError();
+    await route('/orchestratore');
+    await page.locator('.orchestrator-sheet[data-code="PL1_1"]').waitFor();
+    await page.locator('.graph-node[data-node="PL1_1"]').waitFor();
+    await settleLayout();
+    await noDocumentOverflow('Mobile orchestrator');
+    await page.screenshot({ path: path.join(output, 'orchestrator-mobile.png'), fullPage: false, animations: 'disabled' });
   });
 
   assert.deepEqual(browserErrors, [], `Browser/network errors:\n${JSON.stringify(browserErrors, null, 2)}`);
   report.ok = true;
   report.network = network;
-  console.log(JSON.stringify(report, null, 2));
+  console.log([
+    `PASS 1/5 · ANAC: ${report.counts.sheets} schede, ${report.counts.commonSchemas} schemi comuni, ${report.counts.typologySchemas} tipologiche.`,
+    `PASS 2/5 · AD3: ${report.counts.ad3Fields} campi, ${report.counts.ad3Rules} regole, CSV; ${report.counts.errors} errori consultabili.`,
+    `PASS 3/5 · Orchestratore: ${report.counts.orchestratorSheets} schede, PL1_1 iniziale e navigazione dei nodi verificate.`,
+    `PASS 4/5 · ${report.counts.flowFilters} filtri: flusso 30, finestra, ripristino, zoom e apertura modello verificati.`,
+    'PASS 5/5 · Desktop e mobile verificati; nessun errore JavaScript o di rete.'
+  ].join('\n'));
 } catch (error) {
   report.ok = false;
   report.error = error.stack || String(error);
@@ -251,7 +299,13 @@ try {
     await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: false, animations: 'disabled' }).catch(() => {});
     report.visibleText = await page.locator('body').innerText({ timeout: 5000 }).catch(() => 'Page unavailable');
   }
-  console.error(report.error);
+  console.error([
+    'FAIL 1/5 · Test operativo browser non completato.',
+    `FAIL 2/5 · Ultimo controllo completato: ${report.checks.at(-1)?.name || 'nessuno'}.`,
+    `FAIL 3/5 · Errore: ${String(error.message || error).replace(/\s+/g, ' ').slice(0, 500)}`,
+    `FAIL 4/5 · Errori browser o rete rilevati: ${browserErrors.length}.`,
+    'FAIL 5/5 · Dettagli e schermata salvati negli artefatti del test.'
+  ].join('\n'));
   process.exitCode = 1;
 } finally {
   report.browserErrors = browserErrors;

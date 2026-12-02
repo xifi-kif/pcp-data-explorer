@@ -4,7 +4,7 @@ Applicazione web indipendente per consultare i dati pubblici della Piattaforma C
 
 **Sito:** https://xifi-kif.github.io/pcp-data-explorer/
 
-La pagina iniziale riproduce il riferimento grafico dell'app https://data-nav-explorer.lovable.app/, sviluppata da Michele Pizziconi con Lovable. Questa implementazione è scritta autonomamente: non contiene il codice proprietario del progetto Lovable e non è un prodotto ufficiale ANAC. La guida fornita con l'originale definisce le funzioni delle viste interne; la loro resa grafica potrà essere confrontata con ulteriori schermate.
+La pagina iniziale e l’orchestratore riproducono i riferimenti grafici forniti dell'app https://data-nav-explorer.lovable.app/, sviluppata da Michele Pizziconi con Lovable. Questa implementazione è scritta autonomamente: non contiene il codice proprietario del progetto Lovable e non è un prodotto ufficiale ANAC. La guida fornita con l'originale definisce le funzioni delle altre viste interne; la loro resa grafica potrà essere confrontata con ulteriori schermate.
 
 ## Funzioni
 
@@ -58,7 +58,7 @@ npm run test:browser
 
 Le dipendenze npm sono impiegate solo per le verifiche di sviluppo. Le librerie necessarie nel browser sono comprese in `src/vendor/` e i font in `assets/`.
 
-I test verificano risoluzione dei riferimenti, ereditarietà `allOf`, alternative, cicli, obbligatorietà condizionale, output DMN, versioni e flussi, cache, errori di rete e CSV. La verifica di integrazione legge un campione reale ANAC. I test browser consultano dati reali, esplorano AD3, esportano un CSV, verificano errori, tipologiche e orchestratore, e controllano il layout su desktop e mobile.
+I test verificano risoluzione dei riferimenti, ereditarietà `allOf`, alternative, cicli, obbligatorietà condizionale, output DMN, versioni e flussi, cache, errori di rete e CSV. La verifica di integrazione legge un campione reale ANAC. I test browser consultano dati reali, esplorano AD3, esportano un CSV, verificano errori e tipologiche. Per l’orchestratore verificano selezione iniziale, ordine delle schede, ricerca, navigazione dei nodi, finestra del flusso 30 e ripristino del filtro, apertura del modello e zoom. Controllano il layout su desktop e mobile e producono un riepilogo operativo di cinque righe; il dettaglio resta nel report JSON e nelle schermate del test.
 
 ## Pubblicazione
 

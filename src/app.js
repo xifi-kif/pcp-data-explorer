@@ -190,7 +190,11 @@ async function renderRoute() {
   const route=location.hash.slice(1) || '/';
   const [pathname,query='']=route.split('?');
   const container=el('section','route-content');
-  if(pathname!=='/')root.append(navBar());root.append(container);
+  const isOrchestrator=pathname==='/orchestratore';
+  document.body.classList.toggle('orchestrator-body',isOrchestrator);
+  root.classList.toggle('orchestrator-page-shell',isOrchestrator);
+  container.classList.toggle('orchestrator-route',isOrchestrator);
+  if(pathname!=='/' && !isOrchestrator)root.append(navBar());root.append(container);
   if(model.manifest.stale)root.prepend(el('p','notice',`Dati dalla cache del ${new Date(model.manifest.checkedAt).toLocaleString('it-IT')}. ${model.manifest.warning}`));
   try {
     if(pathname==='/') {
@@ -201,7 +205,8 @@ async function renderRoute() {
     } else if(pathname.startsWith('/tipologica/')) {
       const name=decodeURIComponent(pathname.slice('/tipologica/'.length));await renderTypology(container,name,serial);if(serial!==routeSerial)return;document.title=`${name} · Tipologiche PCP`;
     } else if(pathname==='/orchestratore') {
-      container.append(el('p','eyebrow','MODELLO DATI PCP / ORCHESTRATORE'),el('h1','page-title','Flusso orchestratore'),el('p','muted','Passaggi tra le schede ANAC. Filtra per flusso o cerca una scheda; seleziona un nodo per aprirla.'));
+      const home=el('a','orchestrator-home','← Home');home.href='#/';
+      container.append(home,el('h1','page-title','Flusso orchestratore'),el('p','orchestrator-intro','Seleziona una scheda: il grafo mostra a sinistra le schede da cui si arriva e a destra quelle raggiungibili. Clicca un nodo per spostarti. Un passaggio è mostrato solo se le due schede appartengono ad almeno un flusso comune (* = tutti i flussi, ! = flusso escluso). Ogni nodo riporta anche la fase della scheda.'));
       const status=loading(container,'Caricamento dell’orchestratore…');const graph=await loadGraph();if(serial!==routeSerial)return;status.remove();
       const host=el('div');container.append(host);cleanup=renderOrchestratorView(host,{graph,onSheet:navigate});
       container.append(externalLink('File originale dell’orchestratore',sourceUrl(ANAC_PATHS.orchestrator,model.source.commit),'source-link'));document.title='Flusso orchestratore · PCP';
