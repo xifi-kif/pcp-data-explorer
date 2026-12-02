@@ -174,6 +174,11 @@ try {
     await page.locator('.typology-links').getByRole('link', { name: 'codiceScheda', exact: true }).click();
     await page.getByRole('heading', { name: 'codiceScheda', exact: true }).waitFor();
     report.counts.sheetCodes = await countAtLeast('.route-content .data-table tbody tr', 101);
+    const typologyDownloadReady = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Esporta CSV', exact: true }).click();
+    const typologyDownload = await typologyDownloadReady;
+    assert.equal(await typologyDownload.failure(), null);
+    assert.match(typologyDownload.suggestedFilename(), /codiceScheda\.csv$/i);
     await page.getByRole('searchbox', { name: 'Cerca valori tipologici', exact: true }).fill('AD3');
     await page.getByRole('cell', { name: 'AD3', exact: true }).waitFor();
     await noVisibleError();
@@ -194,6 +199,16 @@ try {
     const sheetLink = row.getByRole('link', { name: 'AD3', exact: true });
     assert.equal(await sheetLink.count(), 1, 'REG7 is not linked to AD3');
     assert.equal(await sheetLink.getAttribute('href'), '#/scheda/AD3');
+    const sheetFilter = page.getByRole('combobox', { name: 'Filtra per scheda', exact: true });
+    await sheetFilter.selectOption('AD3');
+    await row.waitFor();
+    assert.ok(await page.locator('.error-table tbody tr').count() >= 1, 'Filtering by AD3 removed REG7');
+    const errorCsvReady = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Esporta CSV', exact: true }).click();
+    const errorCsv = await errorCsvReady;
+    assert.equal(await errorCsv.failure(), null);
+    assert.match(errorCsv.suggestedFilename(), /messaggi-errore\.csv$/i);
+    await sheetFilter.selectOption('');
     await sheetLink.click();
     await page.getByRole('heading', { name: 'AD3', exact: true }).waitFor();
     await noVisibleError();
