@@ -409,10 +409,10 @@ function renderGraphView(container, {
         const phaseText = `FASE: ${phase.label.toLocaleUpperCase('it')}`;
         const badgeWidth = Math.min(218, phaseText.length * 7.2 + 12);
         group.append(svgElement('rect', { width: 240, height: 100, rx: 10, fill: selected ? '#006e6f' : '#fefdfb', stroke: selected ? '#006e6f' : '#e2e8f0', 'stroke-width': selected ? 1 : 2.2 }));
-        group.append(svgElement('text', { class: 'graph-code', x: 14, y: 32, fill: selected ? '#fff' : '#0a1d26', 'font-family': '"JetBrains Mono", ui-monospace, monospace', 'font-size': 18, 'font-weight': 600 }, node.code));
-        group.append(svgElement('rect', { x: 14, y: 43, width: badgeWidth, height: 22, rx: 4, fill: selected ? '#007d92' : phase.fill, stroke: selected ? '#008ba7' : phase.border, 'stroke-width': 1.2 }));
-        group.append(svgElement('text', { x: 20, y: 58, fill: selected ? '#fff' : phase.color, 'font-family': 'Inter, system-ui, sans-serif', 'font-size': 12, 'font-weight': 700 }, phaseText));
-        group.append(svgElement('text', { x: 14, y: 81, fill: selected ? '#d5efed' : '#263c43', 'font-family': 'Inter, system-ui, sans-serif', 'font-size': 12, 'font-weight': 600 }, `flussi: ${clip(membership, 29)}`));
+        group.append(svgElement('text', { class: 'graph-code', x: 14, y: 32, fill: selected ? '#fff' : '#0a1d26', 'font-family': '"JetBrains Mono", ui-monospace, monospace', 'font-size': 17, 'font-weight': selected ? 600 : 500 }, node.code));
+        group.append(svgElement('rect', { class: 'graph-phase-badge', x: 14, y: 43, width: badgeWidth, height: 22, rx: 4, fill: selected ? '#007d92' : phase.fill, stroke: selected ? '#008ba7' : phase.border, 'stroke-width': 1.2 }));
+        group.append(svgElement('text', { class: 'graph-phase-label', x: 20, y: 58, fill: selected ? '#fff' : phase.color, 'font-family': 'Inter, system-ui, sans-serif', 'font-size': 12, 'font-weight': 700 }, phaseText));
+        group.append(svgElement('text', { x: 14, y: 81, fill: selected ? '#d5efed' : '#263c43', 'font-family': 'Inter, system-ui, sans-serif', 'font-size': 12, 'font-weight': selected ? 600 : 400 }, `flussi: ${clip(membership, 29)}`));
         for (const x of [2, 238]) group.append(svgElement('circle', { cx: x, cy: 50, r: 3, fill: '#16232b', stroke: '#fff', 'stroke-width': 1 }));
       } else {
         group.append(svgElement('rect', { width: NODE_WIDTH, height: NODE_HEIGHT, rx: 7, fill: phase.fill, stroke: prominent ? '#087d77' : '#b8d2cf', 'stroke-width': prominent ? 2.8 : 1.15 }));
@@ -446,6 +446,8 @@ function renderGraphView(container, {
         group.addEventListener('blur', () => emphasize(false));
       }
       nodeLayer.append(group);
+      const phaseLabelElement = group.querySelector('.graph-phase-label');
+      if (phaseLabelElement) group.querySelector('.graph-phase-badge').setAttribute('width', String(Math.min(218, phaseLabelElement.getComputedTextLength() + 12)));
     }
     empty.hidden = displayed.nodes.length > 0;
     empty.textContent = focused
@@ -608,6 +610,7 @@ export function renderOrchestratorView(container, options = {}) {
     .orchestrator-browser .orchestrator-flow-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;line-height:20px}
     .orchestrator-browser .orchestrator-flow-label{font-size:12px;color:#58666d}
     .orchestrator-browser .orchestrator-flow-chip{height:22px;border:1px solid #e2e8f0;border-radius:3px;background:transparent;color:#58666d;padding:0 6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:20px;cursor:pointer}
+    .orchestrator-browser .orchestrator-flow-chip[data-flow=""]{font-family:"IBM Plex Sans",Arial,sans-serif;font-weight:600}
     .orchestrator-browser .orchestrator-flow-chip:hover{background:#e8f1ef}
     .orchestrator-browser .orchestrator-flow-chip[aria-pressed=true]{color:white;background:#006e6f;border-color:#006e6f}
     .orchestrator-browser .orchestrator-browser-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}

@@ -198,7 +198,7 @@ try {
     report.counts.ad3NeighborNodes = await dialog.locator('.graph-node').count();
     assert.ok(report.counts.ad3NeighborNodes > 0);
     await dialog.getByRole('button', { name: 'Chiudi', exact: true }).click();
-    await dialog.waitFor({ state: 'hidden' });
+    await dialog.waitFor({ state: 'detached' });
     await noVisibleError();
   });
 
@@ -206,7 +206,7 @@ try {
     await page.setViewportSize({ width: 1615, height: 898 });
     await route('/orchestratore');
     await page.getByRole('heading', { name: 'Flusso orchestratore', exact: true }).waitFor();
-    await page.locator('svg.graph-canvas').waitFor({ timeout: 90_000 });
+    await page.locator('.orchestrator-browser svg.graph-canvas').waitFor({ timeout: 90_000 });
     report.counts.orchestratorSheets = await countAtLeast('.orchestrator-sheet', 101);
     const firstCodes = await page.locator('.orchestrator-sheet').evaluateAll(nodes => nodes.slice(0, 3).map(node => node.dataset.code));
     assert.deepEqual(firstCodes, ['PL1_1', 'PL1_2', 'PL1_3']);
