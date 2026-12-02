@@ -1,34 +1,80 @@
 name: Deploy PCP Data Explorer
+
 on:
   push:
-    branches: [main]
+    branches: [main, build/pcp-explorer]
   workflow_dispatch:
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
 concurrency:
-  group: pages
+  group: pcp-${{ github.ref }}
   cancel-in-progress: false
+
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the triggering revision
+        run: git checkout --detach "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install verification dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Verify the official ANAC data
+        run: npm run verify:live
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser verification
+        run: npm run test:browser
+      - name: Browser screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-verification
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         env:
-          # Match the SHA-256 object format used by this repository.
           GIT_DEFAULT_HASH: sha256
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
+      - name: Select the verified revision
+        run: git checkout --detach "$GITHUB_SHA"
       - uses: actions/configure-pages@v5
-      - name: Prepare site
+      - name: Prepare the static site
         run: |
           mkdir -p public
-          cp index.html public/
+          cp index.html styles.css public/
+          cp -R src assets public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

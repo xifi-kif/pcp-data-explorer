@@ -1,25 +1,23 @@
 <!doctype html>
 <html lang="it">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PCP Data Explorer - Test tecnico</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;background:#f4f6fa;color:#17233b;margin:0}main{max-width:880px;margin:48px auto;padding:24px}section{background:white;border:1px solid #dce2eb;border-radius:12px;padding:24px;margin:18px 0}h1{font-size:30px;margin:0}h2{font-size:19px}button{background:#2159b7;color:white;border:0;border-radius:6px;padding:12px 18px;font:inherit;cursor:pointer}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#f1f5f9;padding:14px}a{color:#2159b7}.ok{color:#087a42}.error{color:#a32222}small{color:#526079}</style>
-</head>
-<body><main><h1>PCP Data Explorer</h1><p>Test tecnico di hosting e acquisizione dinamica dei dati ANAC.</p>
-<section><h2 class="ok">1. Hosting GitHub Pages funzionante</h2><p>Questa pagina viene eseguita direttamente nel browser.</p></section>
-<section><h2>2. Accesso dinamico al repository ANAC</h2><p>Fonte: <a href="https://github.com/anticorruzione/npa">anticorruzione/npa</a>, branch main. Nessun dato ANAC incorporato nel sito.</p>
-<button id="run">Esegui test / aggiorna</button><p id="status" role="status" aria-live="polite">Test non ancora eseguito.</p><div id="results"></div></section>
-<small>Prototipo tecnico indipendente, non ufficiale ANAC. Non vengono utilizzate credenziali o dati istituzionali.</small></main>
-<script>
-const button=document.getElementById('run'), status=document.getElementById('status'), results=document.getElementById('results');
-function add(label,value){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,document.createTextNode(String(value)));results.append(p)}
-async function request(url){const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(30000)});if(!response.ok)throw new Error('HTTP '+response.status+' - '+url);return response}
-async function run(){button.disabled=true;results.replaceChildren();status.className='';status.textContent='Interrogazione GitHub in corso...';try{
-const response=await request('https://api.github.com/repos/anticorruzione/npa/git/trees/main?recursive=1');const data=await response.json();if(!Array.isArray(data.tree))throw new Error('Risposta GitHub non valida');
-const files=data.tree.filter(x=>x.type==='blob');const models=files.filter(x=>/\.(ya?ml|json|dmn|xlsx|xml)$/i.test(x.path)&&x.path.startsWith('docs/'));
-add('Commit/tree GitHub',data.sha);add('File rilevati',files.length);add('File di documentazione e modello rilevati',models.length);add('Elenco troncato',data.truncated?'Sì':'No');add('Richieste API residue',response.headers.get('x-ratelimit-remaining')??'Non esposto');
-const sample=models.find(x=>/\.ya?ml$/i.test(x.path)&&x.size<1000000)||models.find(x=>/\.(json|xml|dmn)$/i.test(x.path)&&x.size<1000000)||files.find(x=>x.path==='README.md');
-if(!sample)throw new Error('Nessun file di prova trovato');const url='https://raw.githubusercontent.com/anticorruzione/npa/main/'+sample.path.split('/').map(encodeURIComponent).join('/');const raw=await request(url);const content=await raw.text();if(!content.trim())throw new Error('File vuoto');add('File scaricato realmente',sample.path);add('Caratteri ricevuti',content.length);add('Ora del test',new Date().toLocaleString('it-IT'));const pre=document.createElement('pre');pre.textContent=content.slice(0,2000);results.append(pre);status.className='ok';status.textContent='SUCCESSO: API GitHub e download del file ANAC funzionanti.';
-}catch(e){status.className='error';status.textContent='ERRORE: '+e.message;}finally{button.disabled=false}}
-button.addEventListener('click',run);run();
-</script></body></html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#00777a">
+    <meta name="description" content="Esploratore indipendente del modello dati PCP: schede OpenAPI, dati comuni, tipologiche, regole semantiche e orchestratore dai dati pubblici ANAC.">
+    <title>Esploratore modello dati PCP</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./src/vendor/jszip.min.js"></script>
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Vai al contenuto</a>
+    <main id="content" class="page-shell" tabindex="-1">
+      <p class="eyebrow">ANTICORRUZIONE / NPA · MODELLO-DATI</p>
+      <h1 class="page-title">Esploratore modello dati PCP</h1>
+      <p class="muted" role="status">Caricamento dei dati ufficiali ANAC…</p>
+    </main>
+    <noscript>Per esplorare il modello dati è necessario abilitare JavaScript nel browser.</noscript>
+  </body>
+</html>
